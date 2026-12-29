@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import ImageUpload from '@/components/admin/ImageUpload'
+import { isImageColorTag, readImageColors, writeImageColors } from '@/lib/imageColors'
 
 const SIZES = ['XS', 'S', 'S/M', 'M', 'L', 'L/XL', 'XL', 'XXL', '3XL', '4XL']
 const COLORS = ['White', 'Black', 'Navy', 'Forest', 'Stone', 'Cream']
@@ -27,6 +28,7 @@ export default function ProductFormPage() {
     category: 'tee', images: [] as string[], tags: '', featured: false, published: true,
   })
   const [variants, setVariants] = useState([{ ...emptyVariant }])
+  const [imageColors, setImageColors] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(!isNew)
   const [saving, setSaving] = useState(false)
 
@@ -43,10 +45,11 @@ export default function ProductFormPage() {
               comparePrice: data.comparePrice?.toString() || '',
               category: data.category,
               images: data.images.length ? data.images : [],
-              tags: data.tags?.join(', ') || '',
+              tags: (data.tags || []).filter((t: string) => !isImageColorTag(t)).join(', '),
               featured: data.featured,
               published: data.published,
             })
+            setImageColors(readImageColors(data.tags || []))
             setVariants(data.variants.length ? data.variants : [{ ...emptyVariant }])
           }
           setLoading(false)
@@ -65,7 +68,10 @@ export default function ProductFormPage() {
         price: parseFloat(form.price),
         comparePrice: form.comparePrice ? parseFloat(form.comparePrice) : null,
         images: form.images.filter(Boolean),
-        tags: form.tags.split(',').map((t) => t.trim()).filter(Boolean),
+        tags: [
+          ...form.tags.split(',').map((t) => t.trim()).filter((t) => t && !isImageColorTag(t)),
+          ...writeImageColors(imageColors, form.images.filter(Boolean)),
+        ],
         variants,
       }
       const res = await fetch(isNew ? '/api/products' : `/api/products/${id}`, {
@@ -97,6 +103,10 @@ export default function ProductFormPage() {
     setForm({ ...form, images })
   }
   const setImage = (i: number, url: string) => {
+    const prev = form.images[i]
+    if (prev && imageColors[prev]) {
+      setImageColors((m) => { const n = { ...m, [url]: m[prev] }; delete n[prev]; return n })
+    }
     const images = [...form.images]
     images[i] = url
     setForm({ ...form, images })
@@ -195,7 +205,7 @@ export default function ProductFormPage() {
           <CardHeader className="px-4 py-3 border-b border-stone-100 flex-row items-center justify-between">
             <div>
               <CardTitle className="text-sm font-semibold">Images</CardTitle>
-              <p className="text-xs text-stone-400 mt-0.5">Drag to reorder · first = main image</p>
+              <p className="text-xs text-stone-400 mt-0.5">Drag to reorder · first = main image · set a colour so the store jumps to it</p>
             </div>
           </CardHeader>
           <CardContent className="px-4 py-4">
@@ -243,6 +253,24 @@ export default function ProductFormPage() {
                         {img && <GripVertical className="w-3 h-3" aria-hidden="true" />}
                         {i === 0 ? <span className="text-banjaran-700 font-medium">Main</span> : `#${i + 1}`}
                       </span>
+                      {img && (
+                        <select
+                          value={imageColors[img] || ''}
+                          onChange={(e) => setImageColors((m) => {
+                            const next = { ...m }
+                            if (e.target.value) next[img] = e.target.value
+                            else delete next[img]
+                            return next
+                          })}
+                          aria-label={`Colour shown in image ${i + 1}`}
+                          className="h-7 rounded border border-stone-200 bg-white px-1 text-[10px] text-stone-600 touch-manipulation"
+                        >
+                          <option value="">Any colour</option>
+                          {Array.from(new Set(variants.map((v) => v.color).filter(Boolean))).map((c) => (
+                            <option key={c} value={c.toLowerCase()}>{c}</option>
+                          ))}
+                        </select>
+                      )}
                       {i > 0 && img && (
                         <button
                           type="button"

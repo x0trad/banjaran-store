@@ -8,6 +8,7 @@ import { ShoppingCart, ChevronLeft, ChevronRight, Check, Truck, RefreshCw } from
 import Link from 'next/link'
 import toast from 'react-hot-toast'
 import { cn } from '@/lib/cn'
+import { imageIndexForColor } from '@/lib/imageColors'
 
 // Display order for sizes. Each product shows only the sizes it actually has.
 const SIZE_ORDER = ['XS', 'S', 'S/M', 'M', 'L', 'L/XL', 'XL', 'XXL', '2XL', '3XL', '4XL']
@@ -99,7 +100,8 @@ export default function ProductPage() {
     setAdding(true)
     addItem({
       id: product.id, productId: product.id, variantId: selectedVariant.id,
-      name: product.name, slug: product.slug, image: product.images[0] || '',
+      name: product.name, slug: product.slug,
+      image: product.images[imageIndexForColor(product.images, product.tags, selectedColor)] || product.images[0] || '',
       price: product.price, color: selectedColor, size: selectedSize,
       quantity: 1, stock: stockForVariant,
     })
@@ -222,7 +224,12 @@ export default function ProductPage() {
                   role="radio"
                   aria-checked={isSelected}
                   aria-label={`${color}${isSelected ? ' (selected)' : ''}`}
-                  onClick={() => { setSelectedColor(color); setSelectedSize('') }}
+                  onClick={() => {
+                    setSelectedColor(color)
+                    setSelectedSize('')
+                    const idx = imageIndexForColor(product.images, product.tags, color)
+                    if (idx >= 0) scrollToImage(idx)
+                  }}
                   className={cn(
                     'w-10 h-10 rounded-sm border-2 transition-all duration-150 touch-manipulation',
                     isSelected
