@@ -1,6 +1,6 @@
 'use client'
 import { Suspense, useEffect } from 'react'
-import { CheckCircle, ShoppingBag, Home, Mail } from 'lucide-react'
+import { CheckCircle, ShoppingBag, Home, Mail, Package } from 'lucide-react'
 import Link from 'next/link'
 import { useCart } from '@/store/cart'
 import { useSearchParams } from 'next/navigation'
@@ -13,7 +13,13 @@ function OrderSuccessContent() {
 
   useEffect(() => {
     clearCart()
-  }, [clearCart])
+    if (orderNumber) {
+      try {
+        const prev = JSON.parse(localStorage.getItem('banjaran_last_order') || '{}')
+        localStorage.setItem('banjaran_last_order', JSON.stringify({ ...prev, orderNumber }))
+      } catch {}
+    }
+  }, [clearCart, orderNumber])
 
   return (
     <div className="px-5 pb-24 sm:pb-12 pt-12 sm:pt-20 text-center max-w-md mx-auto">
@@ -42,6 +48,12 @@ function OrderSuccessContent() {
           <Link href="/shop">
             <ShoppingBag className="w-4 h-4" />
             Continue Shopping
+          </Link>
+        </Button>
+        <Button asChild variant="outline" className="h-12 text-sm gap-2">
+          <Link href="/account">
+            <Package className="w-4 h-4" />
+            Track Order
           </Link>
         </Button>
         <Button asChild variant="outline" className="h-12 text-sm gap-2">
