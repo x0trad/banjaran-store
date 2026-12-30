@@ -5,6 +5,6 @@ export type SizeRow = { size: string; length: number; pitToPit: number | null }
 export const SIZE_GUIDES: Record<string, SizeRow[]> = {
   'titiwangsa-tee': [
     { size: 'S/M', length: 70.5, pitToPit: 59 },
-    { size: 'L/XL', length: 72, pitToPit: null },
+    { size: 'L/XL', length: 72, pitToPit: 60 },
   ],
 }
