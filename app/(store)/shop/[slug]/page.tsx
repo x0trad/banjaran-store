@@ -272,13 +272,13 @@ export default function ProductPage() {
                   {SIZE_GUIDES[product.slug].map((r) => (
                     <tr key={r.size} className="border-t border-outline/10">
                       <td className="py-2 font-medium text-on-surface">{r.size}</td>
-                      <td className="py-2 text-on-surface-variant">{r.length} cm</td>
-                      <td className="py-2 text-on-surface-variant">{r.pitToPit != null ? `${r.pitToPit} cm` : '–'}</td>
+                      <td className="py-2 text-on-surface-variant">{r.length} cm <span className="text-on-surface-variant/60">/ {(r.length / 2.54).toFixed(1)}″</span></td>
+                      <td className="py-2 text-on-surface-variant">{r.pitToPit != null ? <>{r.pitToPit} cm <span className="text-on-surface-variant/60">/ {(r.pitToPit / 2.54).toFixed(1)}″</span></> : '–'}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              <p className="font-body text-xs text-on-surface-variant mt-3">Measured with the tee laid flat. Pit to pit is armpit to armpit across the chest.</p>
+              <p className="font-body text-xs text-on-surface-variant mt-3">Measured with the tee laid flat, in cm and inches. Pit to pit is armpit to armpit across the chest.</p>
             </div>
           )}
           <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Select size">
