@@ -1,9 +1,9 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useCart, cartTotal } from '@/store/cart'
-import { formatPrice, calculateShipping, PICKUP_LOCATIONS, isPickup, type Fulfilment } from '@/lib/utils'
+import { formatPrice, calculateShipping, PICKUP_LOCATIONS, isPickup, DEFAULT_SHIPPING_RATES, type Fulfilment, type ShippingRates } from '@/lib/utils'
 import { ChevronLeft, Lock, Truck, ShieldCheck, Store } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useRouter } from 'next/navigation'
@@ -31,7 +31,15 @@ export default function CheckoutPage() {
   const pickupLocation = pickup ? PICKUP_LOCATIONS[fulfilment] : null
   const shippingLabel = pickup ? 'Self pickup' : 'Shipping'
 
-  const shippingCost = pickup ? 0 : calculateShipping(total, form.state)
+  const [rates, setRates] = useState<ShippingRates>(DEFAULT_SHIPPING_RATES)
+  useEffect(() => {
+    fetch('/api/settings').then((r) => r.json()).then((d) => {
+      const r = d?.shippingRates || {}
+      const n = (v: unknown, f: number) => (v !== '' && v != null && Number.isFinite(Number(v)) ? Number(v) : f)
+      setRates({ westMY: n(r.westMY, DEFAULT_SHIPPING_RATES.westMY), eastMY: n(r.eastMY, DEFAULT_SHIPPING_RATES.eastMY), freeAbove: n(r.freeAbove, DEFAULT_SHIPPING_RATES.freeAbove) })
+    }).catch(() => {})
+  }, [])
+  const shippingCost = pickup ? 0 : calculateShipping(total, form.state, rates)
   const grandTotal = total + shippingCost
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -169,7 +177,7 @@ export default function CheckoutPage() {
               <h2 className="text-sm font-semibold uppercase tracking-widest mb-3">Delivery Method</h2>
               <div className="space-y-2" role="radiogroup" aria-label="Delivery method">
                 {([
-                  { value: 'delivery', title: 'Delivery', desc: 'Poslaju to your address · RM8 West / RM15 East Malaysia · free above RM150', Icon: Truck },
+                  { value: 'delivery', title: 'Delivery', desc: `Poslaju to your address · RM${rates.westMY} West / RM${rates.eastMY} East Malaysia · free above RM${rates.freeAbove}`, Icon: Truck },
                   { value: 'pickup-ipoh', title: `Self pickup — ${PICKUP_LOCATIONS['pickup-ipoh']}`, desc: "Free · we'll contact you to arrange collection", Icon: Store },
                   { value: 'pickup-putrajaya', title: `Self pickup — ${PICKUP_LOCATIONS['pickup-putrajaya']}`, desc: "Free · we'll contact you to arrange collection", Icon: Store },
                 ] as const).map(({ value, title, desc, Icon }) => {
@@ -303,7 +311,7 @@ export default function CheckoutPage() {
                   <span>{shippingCost === 0 ? 'FREE' : formatPrice(shippingCost)}</span>
                 </div>
                 {!pickup && shippingCost === 0 && (
-                  <p className="text-xs text-banjaran-700">Free shipping on orders above RM150</p>
+                  <p className="text-xs text-banjaran-700">Free shipping on orders above RM{rates.freeAbove}</p>
                 )}
                 {pickupLocation && (
                   <p className="text-xs text-banjaran-700">Collect in {pickupLocation}</p>

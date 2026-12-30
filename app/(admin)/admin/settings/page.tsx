@@ -14,7 +14,7 @@ export default function SettingsPage() {
   const [store, setStore] = useState({ storeName: '', storeEmail: '' })
   const [announcement, setAnnouncement] = useState('')
   const [shipping, setShipping] = useState({
-    westMY: '8',
+    westMY: '10',
     eastMY: '15',
     freeAbove: '150',
   })
@@ -32,7 +32,7 @@ export default function SettingsPage() {
         setAnnouncement(data.announcement || '')
         const rates = data.shippingRates || {}
         setShipping({
-          westMY: String(rates.westMY ?? 8),
+          westMY: String(rates.westMY ?? 10),
           eastMY: String(rates.eastMY ?? 15),
           freeAbove: String(rates.freeAbove ?? 150),
         })

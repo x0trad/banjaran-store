@@ -19,7 +19,7 @@ const FALLBACK: SiteInfo = {
   whatsappLink: 'https://wa.me/60146466980',
   instagram: 'https://instagram.com/banjaranmy',
   tiktok: 'https://tiktok.com/@banjaranmy',
-  westMY: 8,
+  westMY: 10,
   eastMY: 15,
   freeAbove: 150,
 }

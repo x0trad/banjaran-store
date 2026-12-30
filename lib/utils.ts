@@ -28,14 +28,16 @@ export function slugify(text: string) {
     .trim()
 }
 
-export function calculateShipping(subtotal: number, state?: string): number {
-  // Free shipping over RM150
-  if (subtotal >= 150) return 0
-  // East Malaysia (Sabah, Sarawak, Labuan)
+export type ShippingRates = { westMY: number; eastMY: number; freeAbove: number }
+export const DEFAULT_SHIPPING_RATES: ShippingRates = { westMY: 10, eastMY: 15, freeAbove: 150 }
+
+/** Rates come from Admin → Settings; defaults used if not set. */
+export function calculateShipping(subtotal: number, state?: string, rates: Partial<ShippingRates> = {}): number {
+  const r = { ...DEFAULT_SHIPPING_RATES, ...rates }
+  if (r.freeAbove > 0 && subtotal >= r.freeAbove) return 0
   const eastMalaysia = ['Sabah', 'Sarawak', 'Labuan', 'WP Labuan']
-  if (state && eastMalaysia.includes(state)) return 15
-  // West Malaysia standard
-  return 8
+  if (state && eastMalaysia.includes(state)) return r.eastMY
+  return r.westMY
 }
 
 // ---- Fulfilment: delivery (default) or free self pickup ----

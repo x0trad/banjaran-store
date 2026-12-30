@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { stripe } from '@/lib/stripe'
 import { prisma } from '@/lib/prisma'
 import { generateOrderNumber, calculateShipping, PICKUP_LOCATIONS, isPickup } from '@/lib/utils'
+import { getSiteInfo } from '@/lib/siteInfo'
 
 export async function POST(req: NextRequest) {
   try {
@@ -57,7 +58,8 @@ export async function POST(req: NextRequest) {
     }
 
     const subtotal = validatedItems.reduce((sum, i) => sum + i.price * i.quantity, 0)
-    const shippingCost = pickup ? 0 : calculateShipping(subtotal, customerInfo?.state)
+    const site = await getSiteInfo()
+    const shippingCost = pickup ? 0 : calculateShipping(subtotal, customerInfo?.state, site)
     const total = subtotal + shippingCost
 
     // Stripe's minimum charge for MYR card payments
