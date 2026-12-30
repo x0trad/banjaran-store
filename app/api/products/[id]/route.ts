@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { withSalePricing } from '@/lib/sale'
 import { getSession } from '@/lib/auth'
 
 export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
@@ -9,7 +10,7 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
       include: { variants: { orderBy: [{ color: 'asc' }, { size: 'asc' }] } },
     })
     if (!product) return NextResponse.json({ error: 'Not found' }, { status: 404 })
-    return NextResponse.json(product)
+    return NextResponse.json(withSalePricing(product))
   } catch {
     return NextResponse.json({ error: 'Server error' }, { status: 500 })
   }

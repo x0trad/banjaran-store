@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import ProductCard from '@/components/store/ProductCard'
 import Link from 'next/link'
 import { cn } from '@/lib/cn'
+import { withSalePricing } from '@/lib/sale'
 
 export const metadata = { title: 'Shop — Banjaran' }
 
@@ -30,7 +31,7 @@ export default async function ShopPage({
 }: {
   searchParams: { category?: string; featured?: string }
 }) {
-  const products = await getProducts(searchParams.category, searchParams.featured)
+  const products = (await getProducts(searchParams.category, searchParams.featured)).map((p) => withSalePricing(p))
   const activeCategory = searchParams.category || (searchParams.featured === 'true' ? 'featured' : '')
 
   return (

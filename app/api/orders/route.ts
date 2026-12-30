@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma'
 import { getSession } from '@/lib/auth'
 import { generateOrderNumber, calculateShipping, PICKUP_LOCATIONS, isPickup } from '@/lib/utils'
 import { getSiteInfo } from '@/lib/siteInfo'
+import { withSalePricing } from '@/lib/sale'
 
 export async function GET(req: NextRequest) {
   try {
@@ -87,7 +88,7 @@ export async function POST(req: NextRequest) {
       lines.push({ variant, quantity: it.quantity })
     }
 
-    const subtotal = lines.reduce((s, l) => s + l.variant.product.price * l.quantity, 0)
+    const subtotal = lines.reduce((s, l) => s + withSalePricing(l.variant.product).price * l.quantity, 0)
     const site = await getSiteInfo()
     const autoShipping = pickup ? 0 : calculateShipping(subtotal, a.state, site)
     const shippingCost = body.shippingCost === '' || body.shippingCost == null || !Number.isFinite(Number(body.shippingCost))
@@ -120,7 +121,7 @@ export async function POST(req: NextRequest) {
         items: {
           create: lines.map((l) => ({
             productId: l.variant.productId, variantId: l.variant.id, quantity: l.quantity,
-            price: l.variant.product.price, color: l.variant.color, size: l.variant.size,
+            price: withSalePricing(l.variant.product).price, color: l.variant.color, size: l.variant.size,
           })),
         },
       },

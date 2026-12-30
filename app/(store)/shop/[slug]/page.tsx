@@ -10,6 +10,7 @@ import toast from 'react-hot-toast'
 import { cn } from '@/lib/cn'
 import { imageIndexForColor } from '@/lib/imageColors'
 import { SIZE_GUIDES } from '@/lib/sizeGuides'
+import SaleCountdown from '@/components/store/SaleCountdown'
 
 // Display order for sizes. Each product shows only the sizes it actually has.
 const SIZE_ORDER = ['XS', 'S', 'S/M', 'M', 'L', 'L/XL', 'XL', 'XXL', '2XL', '3XL', '4XL']
@@ -209,6 +210,9 @@ export default function ProductPage() {
             </span>
           )}
         </p>
+        {product.comparePrice && product.comparePrice > product.price && (
+          <div className="-mt-4 mb-6"><SaleCountdown variant="inline" /></div>
+        )}
 
         {/* ── Colour ── */}
         <div className="mb-7">

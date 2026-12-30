@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getSession } from '@/lib/auth'
 import { slugify } from '@/lib/utils'
+import { withSalePricing } from '@/lib/sale'
 
 export async function GET(req: NextRequest) {
   try {
@@ -27,7 +28,7 @@ export async function GET(req: NextRequest) {
       orderBy: { createdAt: 'desc' },
     })
 
-    return NextResponse.json(products)
+    return NextResponse.json(products.map((p) => withSalePricing(p)))
   } catch (error) {
     console.error('GET /api/products error:', error)
     return NextResponse.json({ error: 'Server error' }, { status: 500 })

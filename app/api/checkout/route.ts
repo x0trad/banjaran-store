@@ -3,6 +3,7 @@ import { stripe } from '@/lib/stripe'
 import { prisma } from '@/lib/prisma'
 import { generateOrderNumber, calculateShipping, PICKUP_LOCATIONS, isPickup } from '@/lib/utils'
 import { getSiteInfo } from '@/lib/siteInfo'
+import { withSalePricing } from '@/lib/sale'
 
 export async function POST(req: NextRequest) {
   try {
@@ -48,7 +49,7 @@ export async function POST(req: NextRequest) {
 
       validatedItems.push({
         ...item,
-        price: variant.product.price,
+        price: withSalePricing(variant.product).price,
         name: variant.product.name,
         color: variant.color,
         size: variant.size,

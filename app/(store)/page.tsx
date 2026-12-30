@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
 import ProductCard from '@/components/store/ProductCard'
 import { ArrowUpRight } from 'lucide-react'
+import { withSalePricing } from '@/lib/sale'
 
 async function getFeaturedProducts() {
   return prisma.product.findMany({
@@ -23,7 +24,7 @@ async function getAllProducts() {
 
 export default async function HomePage() {
   const [featured, products] = await Promise.all([getFeaturedProducts(), getAllProducts()])
-  const displayProducts = featured.length >= 3 ? featured : products
+  const displayProducts = (featured.length >= 3 ? featured : products).map((p) => withSalePricing(p))
 
   return (
     <div className="bg-background pb-24">
