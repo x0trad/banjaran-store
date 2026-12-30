@@ -273,7 +273,7 @@ export default function ProductPage() {
                     <tr key={r.size} className="border-t border-outline/10">
                       <td className="py-2 font-medium text-on-surface">{r.size}</td>
                       <td className="py-2 text-on-surface-variant">{r.length} cm</td>
-                      <td className="py-2 text-on-surface-variant">{r.pitToPit} cm</td>
+                      <td className="py-2 text-on-surface-variant">{r.pitToPit != null ? `${r.pitToPit} cm` : '–'}</td>
                     </tr>
                   ))}
                 </tbody>
