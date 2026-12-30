@@ -254,6 +254,23 @@ export default function OrderDetailPage() {
                   {order.paymentStatus}
                 </Badge>
               </div>
+              {order.paymentStatus === 'UNPAID' && (
+                <Button size="sm" variant="outline" className="w-full mt-2" onClick={async () => {
+                  const res = await fetch(`/api/orders/${id}`, {
+                    method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ paymentStatus: 'PAID', status: order.status === 'PENDING' ? 'PROCESSING' : order.status }),
+                  })
+                  if (res.ok) {
+                    const u = await res.json()
+                    setOrder({ ...order, paymentStatus: u.paymentStatus, status: u.status })
+                    setNewStatus(u.status)
+                    toast.success('Marked as paid')
+                  } else toast.error('Could not update payment')
+                }}>Mark as paid</Button>
+              )}
+              {order.notes && (
+                <p className="text-xs text-stone-500 pt-1">{order.notes}</p>
+              )}
               {order.stripeSessionId && (
                 <div className="flex justify-between text-sm">
                   <span className="text-stone-500">Stripe</span>

@@ -32,7 +32,11 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
 
     const order = await prisma.order.update({
       where: { id: params.id },
-      data: { status, ...(body.notes && { notes: body.notes }) },
+      data: {
+        ...(status && { status }),
+        ...(body.notes && { notes: body.notes }),
+        ...(['PAID', 'UNPAID', 'REFUNDED'].includes(body.paymentStatus) && { paymentStatus: body.paymentStatus }),
+      },
     })
 
     // Auto-send shipping notification when marked as SHIPPED

@@ -3,7 +3,7 @@ import AdminLayout from '@/components/admin/AdminLayout'
 import { useEffect, useState } from 'react'
 import { formatPrice } from '@/lib/utils'
 import Link from 'next/link'
-import { Search, ChevronRight } from 'lucide-react'
+import { Search, ChevronRight, Plus } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
@@ -40,9 +40,14 @@ export default function OrdersPage() {
 
   return (
     <AdminLayout>
-      <div className="mb-4">
-        <h1 className="text-xl font-bold">Orders</h1>
-        <p className="text-stone-500 text-xs mt-0.5">{total} total orders</p>
+      <div className="mb-4 flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold">Orders</h1>
+          <p className="text-stone-500 text-xs mt-0.5">{total} total orders</p>
+        </div>
+        <Link href="/admin/orders/new" className="inline-flex items-center gap-1.5 h-10 px-4 rounded-md bg-banjaran-700 text-white text-sm font-medium touch-manipulation">
+          <Plus className="w-4 h-4" /> New order
+        </Link>
       </div>
 
       <div className="flex gap-2 mb-4">
