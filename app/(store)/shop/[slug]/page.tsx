@@ -9,6 +9,7 @@ import Link from 'next/link'
 import toast from 'react-hot-toast'
 import { cn } from '@/lib/cn'
 import { imageIndexForColor } from '@/lib/imageColors'
+import { SIZE_GUIDES } from '@/lib/sizeGuides'
 
 // Display order for sizes. Each product shows only the sizes it actually has.
 const SIZE_ORDER = ['XS', 'S', 'S/M', 'M', 'L', 'L/XL', 'XL', 'XXL', '2XL', '3XL', '4XL']
@@ -34,6 +35,7 @@ export default function ProductPage() {
   const [selectedSize, setSelectedSize]   = useState<string>('')
   const [currentImage, setCurrentImage]   = useState(0)
   const [adding, setAdding]           = useState(false)
+  const [showFit, setShowFit]         = useState(false)
   const { addItem } = useCart()
   const scrollRef = useRef<HTMLDivElement>(null)
 
@@ -249,10 +251,36 @@ export default function ProductPage() {
         <div className="mb-8">
           <div className="flex justify-between items-end mb-4">
             <h3 className="label-caps text-on-surface-variant">Size</h3>
-            <button className="label-caps text-on-surface underline touch-manipulation" style={{ fontSize: '10px' }}>
-              Fit Guide
-            </button>
+            {SIZE_GUIDES[product.slug] && (
+              <button type="button" onClick={() => setShowFit((v) => !v)} aria-expanded={showFit} aria-controls="fit-guide"
+                className="label-caps text-on-surface underline touch-manipulation min-h-[44px] -my-3" style={{ fontSize: '10px' }}>
+                {showFit ? 'Hide Fit Guide' : 'Fit Guide'}
+              </button>
+            )}
           </div>
+          {showFit && SIZE_GUIDES[product.slug] && (
+            <div id="fit-guide" className="mb-4 p-4 bg-surface-container-low rounded-sm">
+              <table className="w-full font-body text-sm">
+                <thead>
+                  <tr className="text-left">
+                    <th className="label-caps text-on-surface-variant/70 font-normal pb-2" style={{ fontSize: '10px' }}>Size</th>
+                    <th className="label-caps text-on-surface-variant/70 font-normal pb-2" style={{ fontSize: '10px' }}>Length</th>
+                    <th className="label-caps text-on-surface-variant/70 font-normal pb-2" style={{ fontSize: '10px' }}>Pit to pit</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {SIZE_GUIDES[product.slug].map((r) => (
+                    <tr key={r.size} className="border-t border-outline/10">
+                      <td className="py-2 font-medium text-on-surface">{r.size}</td>
+                      <td className="py-2 text-on-surface-variant">{r.length} cm</td>
+                      <td className="py-2 text-on-surface-variant">{r.pitToPit} cm</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="font-body text-xs text-on-surface-variant mt-3">Measured with the tee laid flat. Pit to pit is armpit to armpit across the chest.</p>
+            </div>
+          )}
           <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Select size">
             {productSizes.map((size) => {
               const available = sizesForColor.includes(size)
