@@ -69,8 +69,8 @@ function OrderSuccessContent() {
         <p className="flex items-center justify-center gap-2 text-xs text-stone-400">
           <Mail className="w-3.5 h-3.5" />
           Questions? Email us at{' '}
-          <a href="mailto:hello@banjaran.my" className="text-banjaran-700 active:underline">
-            hello@banjaran.my
+          <a href="mailto:hibanjaran@gmail.com" className="text-banjaran-700 active:underline">
+            hibanjaran@gmail.com
           </a>
         </p>
       </div>

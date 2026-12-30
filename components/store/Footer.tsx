@@ -1,7 +1,9 @@
 import Link from 'next/link'
 import { Instagram } from 'lucide-react'
+import { getSiteInfo } from '@/lib/siteInfo'
 
-export default function Footer() {
+export default async function Footer() {
+  const site = await getSiteInfo()
   return (
     <footer className="bg-surface-dim text-on-surface pb-24">
       <div className="px-6 py-12 max-w-7xl mx-auto space-y-10">
@@ -54,7 +56,7 @@ export default function Footer() {
         {/* Social */}
         <div className="flex gap-3">
           <a
-            href="https://instagram.com/banjaranofficial"
+            href={site.instagram}
             target="_blank"
             rel="noreferrer"
             aria-label="Instagram"
@@ -63,7 +65,7 @@ export default function Footer() {
             <Instagram className="w-4 h-4" aria-hidden="true" />
           </a>
           <a
-            href="https://tiktok.com/@banjaranofficial"
+            href={site.tiktok}
             target="_blank"
             rel="noreferrer"
             aria-label="TikTok"

@@ -158,7 +158,7 @@ export default function AccountPage() {
         <p className="flex items-center gap-2 font-body text-xs text-on-surface-variant">
           <Mail className="w-3.5 h-3.5" aria-hidden="true" />
           Need help? Email{' '}
-          <a href="mailto:hello@banjaran.my" className="text-primary underline">hello@banjaran.my</a>
+          <a href="mailto:hibanjaran@gmail.com" className="text-primary underline">hibanjaran@gmail.com</a>
         </p>
       </div>
     </div>
